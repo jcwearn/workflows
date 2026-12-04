@@ -155,12 +155,13 @@ any signing key on the account, in any repo. Note the contrast:
 | `PUBLIC_SYNC_DEPLOY_KEY` | one repo — GitHub rejects reusing a deploy key | **Yes** |
 | `PUBLIC_SYNC_SIGNING_KEY` | whole account | **No** |
 
-**If the key already exists at `~/.ssh/public-sync-signing`, skip generation and
-registration entirely** — jump to the `gh secret set` line below.
+The key lives only in Bitwarden, as an SSH-key item ("Public sync signing"), and
+never as a file. **If that item already exists, skip generation and registration
+entirely** — jump to the `gh secret set` line below.
 
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/public-sync-signing -N "" -C "public-sync signing"
-```
+To generate it, create a new SSH-key item in Bitwarden; it makes an ed25519 pair
+inside the vault. Use a key only for public sync: other workflows that sign commits
+get their own, so each can be rotated alone.
 
 Register the **public** half at Settings → SSH and GPG keys → New SSH key with
 **Key type: Signing Key**. Not Authentication — that's the default in the dropdown,
@@ -172,11 +173,15 @@ keys making commits look verified as you. (`gh ssh-key add --type signing` works
 you'd rather.)
 
 Personal accounts have no org-level Actions secrets, so the **same** key still has to
-be set as a secret in each private repo. **Keep the private key** — don't delete it
-after the first repo, or onboarding the next one means regenerating and re-registering.
+be set as a secret in each private repo. **Keep the Bitwarden item** — it is the
+only copy, and onboarding the next repo needs it again.
+
+Copy the item's **private** key, then set the secret from the clipboard right away
+(Bitwarden may clear the clipboard after a delay) and clear it afterwards. Nothing
+touches disk, argv or shell history:
 
 ```bash
-gh secret set PUBLIC_SYNC_SIGNING_KEY -R "jcwearn/${REPO}" < ~/.ssh/public-sync-signing
+pbpaste | gh secret set PUBLIC_SYNC_SIGNING_KEY -R "jcwearn/${REPO}" && pbcopy < /dev/null
 ```
 
 Then set `signer-name`/`signer-email` on the caller. **The email must belong to the

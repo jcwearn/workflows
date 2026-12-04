@@ -170,7 +170,7 @@ Two failure modes worth knowing:
 it. Deploy keys are the opposite: GitHub rejects reusing one across repos, so each
 pair needs its own. Personal accounts have no org-level Actions secrets, so the same
 signing key still has to be set as a secret in each private repo — keep the private
-key rather than deleting it after the first setup.
+key (in a password manager, not a file) rather than deleting it after the first setup.
 
 Blast radius is wider than the deploy keys: anyone holding it can sign commits that
 appear verified as you in *any* repo. Revoke from the account keys page.
