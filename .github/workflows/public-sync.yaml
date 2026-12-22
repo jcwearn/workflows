@@ -57,6 +57,11 @@ on:
         required: false
         default: ""
         type: string
+      timeout-minutes:
+        description: "Job timeout. A hung git or rsync otherwise holds the runner for six hours."
+        required: false
+        default: 15
+        type: number
     secrets:
       DEPLOY_KEY:
         description: "SSH private key with write access to target-repo"
@@ -79,6 +84,7 @@ jobs:
   sync:
     name: Sync to ${{ inputs.target-repo }}
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       - name: Check out source (private)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7

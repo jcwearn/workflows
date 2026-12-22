@@ -72,13 +72,22 @@ concurrency:
   # must NOT also declare their own; two groups for one logical run means the
   # outer one holds a slot while the inner one queues behind it.
   group: node-ci-${{ github.workflow }}-${{ github.ref }}
-  # Superseded pull request runs are noise. Every commit on main gets checked,
-  # because nothing else is watching it.
+  # Superseded pull request runs are noise. Every commit on main is checked
+  # except Renovate's automerges, which the check job's `if` skips.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
     name: Format, lint, typecheck, test, build
+    # Renovate merges a PR only after this job passed on its head, so the push
+    # to main it produces builds a tree identical to the one just tested.
+    # Rerunning costs a full run per merge. Keyed on the PUSHER: a person's
+    # merge of a Renovate PR (usually a major Renovate does not keep rebased)
+    # is not Renovate's push and still runs, as does every human commit.
+    if: >-
+      github.event_name != 'push'
+      || github.ref != 'refs/heads/main'
+      || !startsWith(github.actor, 'renovate')
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
 

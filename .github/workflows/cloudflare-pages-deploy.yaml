@@ -116,6 +116,19 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy
+    # Nobody reviews a preview of a grouped non-major Renovate update, so
+    # building one per push is pure cost. Previews of other branches stay, as
+    # the header requires, and so do `renovate/major-*` groups.
+    #
+    # Renovate names GROUP branches by slug (renovate/all-non-major-dependencies,
+    # renovate/react-monorepo, renovate/lock-file-maintenance) and single
+    # dependency branches by `<dep>-<N>.x` whether the bump is major or not, so
+    # the name cannot tell those two apart. They keep their preview: skipping a
+    # major's preview would be the worse mistake.
+    if: >-
+      !(startsWith(github.ref_name, 'renovate/')
+      && !startsWith(github.ref_name, 'renovate/major-')
+      && !endsWith(github.ref_name, '.x'))
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
 
