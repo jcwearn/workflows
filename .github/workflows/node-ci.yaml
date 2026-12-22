@@ -79,6 +79,22 @@ concurrency:
 jobs:
   check:
     name: Format, lint, typecheck, test, build
+    # A Renovate PR is merged only after this job passed on its head, so the
+    # push to main it produces builds a tree identical to the one just tested.
+    # Rerunning it buys nothing and costs a full run per merge. Detected from
+    # the commit rather than the pusher: whoever merges (the bot, a token
+    # owner, GitHub's merge button) the head commit is Renovate's author
+    # or a merge commit from a renovate/ branch.
+    #
+    # Callers using a squash merge keep Renovate as author; callers using a
+    # merge commit carry the branch name in the message. Human commits to main
+    # still run, because nothing else is watching them.
+    if: >-
+      !(github.event_name == 'push'
+      && github.ref == 'refs/heads/main'
+      && (contains(github.event.head_commit.author.name, 'renovate')
+      || contains(github.event.head_commit.author.username, 'renovate')
+      || contains(github.event.head_commit.message, '/renovate/')))
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
 

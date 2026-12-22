@@ -125,6 +125,7 @@ jobs:
 | `signer-email` | no | `''` | Committer email used when `SIGNING_KEY` is set. **Must be an email on the account owning the key** |
 | `gitleaks-version` | no | `8.30.1` | Pinned gitleaks release |
 | `gitleaks-sha256` | no | (matching) | Checksum for the pinned release |
+| `timeout-minutes` | no | `15` | Job timeout |
 
 Secrets:
 
@@ -520,6 +521,15 @@ pins the npm bundled with it, so a lockfile-format change can only arrive attach
 deliberate `.node-version` bump someone is already reading. Make the pin optional and
 this check becomes a time bomb on GitHub's runner-image schedule.
 
+### Renovate merges to `main` are not rechecked
+
+A `push` to `main` whose head commit is Renovate's (author name or username contains
+`renovate`, or a merge commit whose message names a `/renovate/` branch) skips the job.
+Renovate merges only after the PR's own run passed, and the merged tree is the tested
+one, so the rerun cost a full run per merge. Every other push to `main` still runs. This
+assumes the caller triggers on `push` to `main` and on `pull_request`, and that merged
+Renovate PRs were green; nothing else checks a Renovate merge.
+
 ### Concurrency
 
 Declared inside this workflow as `node-ci-<caller workflow>-<ref>`, cancelling superseded
@@ -852,6 +862,14 @@ so a branch bookmarked on a phone keeps working and keeps updating.
 
 A preview also edits a sticky comment onto any open PR for the branch, formatted to match
 Cloudflare's own. Reporting only: it never fails the job.
+
+### Renovate group branches get no preview
+
+The deploy job is skipped for `renovate/` branches that are not `renovate/major-*` and do
+not end in `.x` — the group branches, such as `renovate/non-major-dependencies`,
+`renovate/react-monorepo` and `renovate/lock-file-maintenance`. Single-dependency branches
+are named `<dep>-<N>.x` for major and non-major alike, so they cannot be told apart and
+keep their preview. Production deploys from the production branch are never skipped.
 
 ### Concurrency
 
