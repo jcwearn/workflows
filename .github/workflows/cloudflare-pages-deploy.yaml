@@ -120,7 +120,7 @@ jobs:
     # building one per push is pure cost. Previews of other branches stay, as
     # the header requires, and so do `renovate/major-*` groups.
     #
-    # Renovate names GROUP branches by slug (renovate/non-major-dependencies,
+    # Renovate names GROUP branches by slug (renovate/all-non-major-dependencies,
     # renovate/react-monorepo, renovate/lock-file-maintenance) and single
     # dependency branches by `<dep>-<N>.x` whether the bump is major or not, so
     # the name cannot tell those two apart. They keep their preview: skipping a
